@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+      <div class="header-left">
+        <span class="header-icon">💼</span>
+        <div>
+          <h1 class="header-title">Financial Tracker</h1>
+          <p class="header-subtitle">Acompanhe sua receita e despesas</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== SUMMARY CARDS ==================== -->
+    <section class="summary-cards">
+      <div class="summary-card">
+        <div class="card-header">
+          <span class="card-label">Este Mês Líquido</span>
+          <span class="card-icon">💼</span>
+        </div>
+        <div class="card-value positive" id="netMonth">+R$ 0,00</div>
+        <div class="card-sub">Balanço do mês atual</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-header">
+          <span class="card-label">Este Mês Receita</span>
+          <span class="card-icon">📈</span>
+        </div>
+        <div class="card-value positive" id="incomeMonth">+R$ 0,00</div>
+        <div class="card-sub">Total recebido no mês</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-header">
+          <span class="card-label">Este Mês Despesas</span>
+          <span class="card-icon">📉</span>
+        </div>
+        <div class="card-value negative" id="expenseMonth">-R$ 0,00</div>
+        <div class="card-sub">Total gasto no mês</div>
+      </div>
+      <div class="summary-card">
+        <div class="card-header">
+          <span class="card-label">Saldo Total</span>
+          <span class="card-icon">$</span>
+        </div>
+        <div class="card-value positive" id="totalBalance">+R$ 0,00</div>
+        <div class="card-sub">Saldo acumulado geral</div>
+      </div>
+    </section>
+
+    <!-- ==================== TOP EXPENSE CATEGORIES ==================== -->
+    <section class="section-categories" id="categoriesSection">
+      <div class="section-header">
+        <h2 class="section-title">Principais Categorias de Despesas</h2>
+        <span class="section-icon">🕐</span>
+      </div>
+      <div class="categories-list" id="categoriesList">
+        <div class="category-bar">
+          <div class="category-bar-header">
+            <span class="category-bar-label">Saúde</span>
+            <span class="category-bar-value">R$ 0,00</span>
+          </div>
+          <div class="category-bar-track">
+            <div class="category-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="categories-empty hidden" id="categoriesEmpty">
+        <p>Nenhuma despesa no mês atual</p>
+      </div>
+    </section>
+
+    <!-- ==================== ACTION BAR ==================== -->
+    <section class="action-bar">
+      <button class="btn btn-action btn-overview" id="btnOverview">
+        <span class="btn-icon">📊</span> Visão Geral
+      </button>
+      <button class="btn btn-action btn-add" id="btnAddTransaction">
+        <span class="btn-icon">➕</span> Adicionar Transação
+      </button>
+    </section>
+
+    <!-- ==================== OVERVIEW PANEL (chart - toggle) ==================== -->
+    <section class="section-overview hidden" id="overviewPanel">
+      <div class="chart-container">
+        <canvas id="expenseChart"></canvas>
+      </div>
+    </section>
+
+    <!-- ==================== TRANSACTIONS ==================== -->
+    <section class="section-transactions">
+      <div class="transactions-header">
+        <h2 class="section-title">Transações por Dia</h2>
+        <div class="transactions-filter">
+          <span class="filter-icon">🔽</span>
+          <select id="categoryFilter">
+            <option value="todas">Todas as Categorias</option>
+            <option value="Salário">Salário</option>
+            <option value="Freelance">Freelance</option>
+            <option value="Investimentos">Investimentos</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Moradia">Moradia</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Educação">Educação</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+      </div>
+      <div id="transactionsList"></div>
+      <div class="empty-state hidden" id="emptyState">
+        <p class="empty-text">Nenhuma transação encontrada</p>
+        <p class="empty-sub">Adicione sua primeira transação</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL ==================== -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Nova Transação</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <form id="transactionForm" autocomplete="off">
+        <div class="form-group">
+          <label for="transName">Descrição</label>
+          <input type="text" id="transName" placeholder="Ex: Salário mensal" required>
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <div class="type-toggle">
+            <button type="button" class="type-btn active" data-type="income" id="typeIncome">💰 Receita</button>
+            <button type="button" class="type-btn" data-type="expense" id="typeExpense">💳 Despesa</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="transValue">Valor (R$)</label>
+            <input type="number" id="transValue" placeholder="0,00" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="transCategory">Categoria</label>
+            <select id="transCategory" required></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="transDate">Data</label>
+          <input type="date" id="transDate" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-modal-submit" id="submitBtn">Salvar</button>
+          <button type="button" class="btn btn-modal-cancel" id="cancelBtn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE MODAL ==================== -->
+  <div class="modal-overlay hidden" id="deleteModal">
+    <div class="modal-content modal-sm">
+      <h3>Confirmar exclusão</h3>
+      <p>Tem certeza que deseja excluir esta transação?</p>
+      <div class="modal-actions">
+        <button class="btn btn-delete-confirm" id="confirmDelete">Sim, excluir</button>
+        <button class="btn btn-modal-cancel" id="cancelDelete">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
